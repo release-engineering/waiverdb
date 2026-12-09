@@ -14,7 +14,9 @@ def init_tracing(app, engine):
     service_name = app.config.get("OTEL_EXPORTER_SERVICE_NAME")
     if not endpoint or not service_name:
         return
-    resource = Resource(attributes={SERVICE_NAME: service_name})
+    # Resource.create() merges OTEL_RESOURCE_ATTRIBUTES, which is used to
+    # distinguish environments when services share a local OTel collector.
+    resource = Resource.create({SERVICE_NAME: service_name})
     provider = TracerProvider(resource=resource)
     instrumentor = FlaskInstrumentor()
     instrumentor.instrument_app(app)
